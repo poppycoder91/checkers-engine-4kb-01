@@ -1,7 +1,7 @@
 # Tiny Checkers — strongest checkers engine in 4 KB of Python
 
 Entry for `tiny-checkers-01-run-20261201` ($250): 8x8 English draughts
-in one `main.py` (3,867 bytes, under the 4,096 cap), stdlib only. It
+in one `main.py` (3,959 bytes, under the 4,096 cap), stdlib only. It
 plays the house ladder through the env at `MAKEFUN_ENV_URL` and exits
 when the trial is over.
 
@@ -20,9 +20,10 @@ when the trial is over.
 - **Search**: negamax alpha-beta with transposition table (exact /
   lower / upper bounds, best-move ordering), capture-first ordering,
   quiescence through every forced capture, iterative deepening over
-  even depths 2–10. Sized by a fixed node budget per depth (60,000
-  nodes; 20,000 past 120 plies) — never by a clock — so a trial
-  replays the same moves. One legal move is played at once.
+  even depths 2–10. Sized by a node budget per depth (60,000 nodes;
+  20,000 past 120 plies), dropping to 20,000 under 120 s of clock
+  and 10,000 under 40 s — so a trial replays the same moves when
+  the clock is healthy. One legal move is played at once.
 - **Eval** (side to move): material (man 100, king 135) + piece-square
   terms (men advance by rank, centre bonus, edge penalty, back-rank
   guard; kings centralise) + a trade term that makes the side ahead
@@ -47,16 +48,13 @@ seed each run, so trials differ in ballots and house variations:
 | v7: CAP 100k/depth | 1109 | 2/11/11 |
 | final (= v5) on trial-1 | 1275 | 4/18/2 |
 
-v5/v7 note: a cumulative per-move budget (v6) let the 360 s trial
-clock run out in the last two games; a per-depth budget of 100k (v7)
-lost 8 games by time. The final per-depth 60k budget uses only
-~35–50 s of the 360 s clock. Final Elo: 1233 on trial-0, 1275 on
-trial-1 (mean ~1254) — about depth-8 level (1235), near nodes-32k
-(1285). Speed: ~110,000 nodes/s; depth 8 from the start needs
-~55,000 nodes.
+Resubmit: the 60k budget uses ~35–50 s of the 360 s clock, but one
+trial game was still lost on time; the cap now drops with the clock
+left, at no Elo cost. Final Elo: 1233 on trial-0, 1275 on trial-1
+(mean ~1254). Speed: ~110,000 nodes/s.
 
 ## Files
 
-- `main.py` — the whole engine (3,867 bytes)
+- `main.py` — the whole engine (3,959 bytes)
 - `LICENSE` — MIT
 - `README.md` — this file

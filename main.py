@@ -104,10 +104,12 @@ def sr(b,s,d,a,be,nc):
  return bs
 def nm(m):
  return "".join(chr(97+(i%4)*2+(i//4)%2)+str(i//4+1) for i in m[0])
-def ch(ps,lg,pl):
+def ch(ps,lg,pl,cl=360000):
  f=ps.split();b=[{".":0,"b":1,"B":2,"w":-1,"W":-2}[c] for c in f[0]];s=1 if f[1]=="b" else -1
  if len(lg)<2:return lg[0]
  CAP[0]=60000-(pl>=120)*40000
+ if cl<120000:CAP[0]=20000
+ if cl<40000:CAP[0]=10000
  ms=gn(b,s)
  ms.sort(key=lambda m:(-len(m[1]),-m[2]))
  bm=ms[0];nc=int(f[2])
@@ -126,6 +128,6 @@ if __name__=="__main__":
   g=P("/game",{})
   if g["status"]=="done":break
   while g["status"]=="your_move":
-   g=P("/move",{"game":g["game"],"move":ch(g["position"],g["legal_moves"],g["plies"])})
+   g=P("/move",{"game":g["game"],"move":ch(g["position"],g["legal_moves"],g["plies"],g.get("clock_left_ms",360000))})
   print("game",g["game"],g["outcome"],"by",g["reason"],file=sys.stderr)
  print("done:",g.get("wins"),"won,",g.get("draws"),"drawn,",g.get("losses"),"lost",file=sys.stderr)
